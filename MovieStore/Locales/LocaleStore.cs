@@ -20,7 +20,9 @@ namespace MovieStore.Locales
 
                 if(data != null && data.FakerLocale != "")
                 {
-                    locales[Path.GetFileNameWithoutExtension(file)] = data;
+                    string code = Path.GetFileNameWithoutExtension(file);
+                    data.Code = code;
+                    locales[code] = data;
                 }
                 else
                 {

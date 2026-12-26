@@ -2,6 +2,7 @@
 {
     public class LocaleData
     {
+        public string Code { get; set; } = "";
         public string FakerLocale { get; set; } = "";
         public string DisplayName { get; set; } = "";
         public YearsRange Years { get; set; } = new();

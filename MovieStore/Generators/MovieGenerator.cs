@@ -9,7 +9,7 @@ namespace MovieStore.Generators
     {
         public static Movie Build(LocaleData locale, long seed, int page, int index, int pageSize)
         {
-            Randomizer rnd = SeedGenerator.Create(seed, page, index, SeedKind.Core);
+            Randomizer rnd = SeedGenerator.Create(seed, page, index, SeedKind.Core, locale.Code);
             Movie result = new Movie
             {
                 Index = (page - 1) * pageSize + index + 1,
