@@ -8,9 +8,26 @@ using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSingleton<LocaleStore>();
+
 var app = builder.Build();
 
 app.MapGet("/", () => "Hello World!");
+
+app.MapGet("/titles", (LocaleStore locale) =>
+{
+    StringBuilder result = new StringBuilder();
+    TitleData title = locale.Get("ru_RU").Title;
+    for (int i = 0; i< 15; i++)
+    {
+        result.AppendLine($"{TitleBuilder.Build(title, SeedGenerator.Create(45, 1, i, SeedKind.Core))}");
+    }
+    title = locale.Get("en_US").Title;
+    for (int i = 0; i < 15; i++)
+    {
+        result.AppendLine($"{TitleBuilder.Build(title, SeedGenerator.Create(45, 1, i, SeedKind.Core))}");
+    }
+    return result.ToString();
+});
 
 app.MapGet("/locales", (LocaleStore locales) =>
 {
@@ -35,5 +52,7 @@ app.MapGet("/locales", (LocaleStore locales) =>
     }
     return result.ToString();
 });
+
+
 
 app.Run();
