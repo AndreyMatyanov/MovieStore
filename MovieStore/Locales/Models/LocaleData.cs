@@ -1,13 +1,13 @@
-﻿using MovieStore.Models;
-
-namespace MovieStore.Locales.Models
+﻿namespace MovieStore.Locales.Models
 {
     public class LocaleData
     {
         public string FakerLocale { get; set; } = "";
         public string DisplayName { get; set; } = "";
-        public YearsRange Year { get; set; } = new();
-        public List<string> Genges { get; set; } = new List<string>();
+        public YearsRange Years { get; set; } = new();
+        public List<string> Genres { get; set; } = new List<string>();
         public TitleData Title { get; set; } = new();
+        public Dictionary<string, string[]> Reviews { get; set; } = new();
+        public TrailerData Trailer { get; set; } = new();
     }
 }

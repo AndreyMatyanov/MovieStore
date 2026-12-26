@@ -1,4 +1,4 @@
-﻿namespace MovieStore.Models
+﻿namespace MovieStore.Locales.Models
 {
     public class YearsRange()
     {
