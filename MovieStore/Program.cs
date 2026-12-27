@@ -1,8 +1,8 @@
 using Bogus;
 using MovieStore.Generators;
-using MovieStore.Locales;
 using MovieStore.Locales.Models;
 using MovieStore.Models;
+using MovieStore.Stores;
 using System.Text;
 using System.Text.Json;
 

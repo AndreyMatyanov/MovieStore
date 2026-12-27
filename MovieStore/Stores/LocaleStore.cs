@@ -1,7 +1,7 @@
 ﻿using MovieStore.Locales.Models;
 using System.Text.Json;
 
-namespace MovieStore.Locales
+namespace MovieStore.Stores
 {
     public class LocaleStore
     {

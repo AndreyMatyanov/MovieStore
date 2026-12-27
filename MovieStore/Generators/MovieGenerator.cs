@@ -21,7 +21,8 @@ namespace MovieStore.Generators
                 Genre = rnd.ListItem(locale.Genres),
                 Actors = CreateActors(locale, rnd),
                 Likes = SeedGenerator.FractionalCount(likesAvg, likesRnd),
-                Reviews = ReviewGenerator.Create(locale, reviewRnd, reviewsAvg)
+                Reviews = ReviewGenerator.Create(locale, reviewRnd, reviewsAvg),
+                DirectedBy = CreateDirectedBy(locale, rnd)
             };
 
             return result;
@@ -42,6 +43,14 @@ namespace MovieStore.Generators
                 }
             }
             while (result.Count < countOfActors);
+            return result;
+        }
+
+        public static string CreateDirectedBy(LocaleData locale, Randomizer rnd)
+        {
+            var names = new Name(locale.FakerLocale) { Random = rnd };
+            string result = CreatePerson(rnd, names);
+
             return result;
         }
 
