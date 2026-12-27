@@ -2,6 +2,7 @@ using Bogus;
 using MovieStore.Generators;
 using MovieStore.Locales.Models;
 using MovieStore.Models;
+using MovieStore.Models.Trailer;
 using MovieStore.Stores;
 using System.Text;
 using System.Text.Json;
@@ -133,6 +134,38 @@ app.MapGet("/api/locales", (LocaleStore locales) =>
     var locales_key = locales.Codes;
     var items = locales_key.Select(code => new { code = code, displayName = locales.Get(code).DisplayName }).ToList();
     return Results.Ok(new { items });
+});
+
+app.MapGet("/test/duration", (LocaleStore locales, ClipStore clipStore) =>
+{
+    int countOfMistake = 0;
+    List<Clip> clips = clipStore.Get();
+    StringBuilder result = new StringBuilder();
+
+    for(int i = 0; i < 5000; i++)
+    {
+        double duration = 0;
+        Trailer trailer = TrailerGenerator.Create(locales.Get("en_US"), clipStore, new Movie(), 42, 1, i);
+        result.AppendLine($"Trailer {i}");
+        foreach (var item in trailer.Shots)
+        {
+            duration += item.Duration;
+            result.AppendLine($"Speed shot {item.File}: {item.Speed}");
+            result.Append($"Transition: {item.Transition}");
+            Clip? clip = clips.FirstOrDefault(c => c.File == item.File);
+            if (clip == null)
+            {
+                countOfMistake += 1;
+                continue;
+            }
+            result.AppendLine($"Is fit: {item.StartPosition + item.Duration * item.Speed < clip.Duration + 1e-9}");
+        }
+        result.AppendLine($"{trailer.Duration} - {duration}");
+    }
+
+    result.AppendLine($"Count of mistake: {countOfMistake}");
+
+    return result.ToString();
 });
 
 app.Run();

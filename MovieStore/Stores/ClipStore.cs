@@ -68,5 +68,10 @@ namespace MovieStore.Stores
             }
             Clips = list.OrderBy(c => c.File, StringComparer.Ordinal).ToList();
         }
+
+        public List<Clip> Get()
+        {
+            return Clips.ToList();
+        }
     }
 }
