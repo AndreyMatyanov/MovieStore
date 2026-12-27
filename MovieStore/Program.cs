@@ -8,6 +8,7 @@ using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSingleton<LocaleStore>();
+builder.Services.AddSingleton<ClipStore>();
 
 var app = builder.Build();
 
