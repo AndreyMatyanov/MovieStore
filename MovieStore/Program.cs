@@ -53,29 +53,37 @@ app.MapGet("/locales", (LocaleStore locales) =>
     return result.ToString();
 });
 
-app.MapGet("/movies", (LocaleStore locale, long seed, int page, int pageSize) =>
+app.MapGet("/movies-test", (LocaleStore locale, long seed, int page, int pageSize, double likesAvg, double reviewsAvg) =>
 {
     StringBuilder result = new StringBuilder();
     for (int i = 0; i <= 10; i++)
     {
-        var movie = MovieGenerator.Build(locale.Get("RU_ru"), seed, page, i, pageSize);
+        var movie = MovieGenerator.Build(locale.Get("RU_ru"), seed, page, i, pageSize, likesAvg, reviewsAvg);
         result.AppendLine($"Index: {movie.Index}");
         result.AppendLine($"Title: {movie.Title}");
         result.AppendLine($"Year: {movie.Year}");
         result.AppendLine($"Genre: {movie.Genre}");
         result.AppendLine($"Actors: {string.Join(" ", movie.Actors)}");
+        result.AppendLine($"Likes: {movie.Likes}");
+        result.AppendLine($"Count of reviews: {movie.Reviews.Count}");
+        result.AppendLine($"First review. \n Text: {movie.Reviews[0].Text}\nAuthor: {movie.Reviews[0].Author}\nCompany: {movie.Reviews[0].Company}");
+        result.AppendLine($"Second review. \n Text: {movie.Reviews[1].Text}\nAuthor: {movie.Reviews[1].Author}\nCompany: {movie.Reviews[1].Company}");
     }
 
     result.AppendLine("---------------------------");
 
     for (int i = 0; i <= 10; i++)
     {
-        var movie = MovieGenerator.Build(locale.Get("ru_RU"), seed, page, i, pageSize);
+        var movie = MovieGenerator.Build(locale.Get("ru_RU"), seed, page, i, pageSize, likesAvg, reviewsAvg);
         result.AppendLine($"Index: {movie.Index}");
         result.AppendLine($"Title: {movie.Title}");
         result.AppendLine($"Year: {movie.Year}");
         result.AppendLine($"Genre: {movie.Genre}");
         result.AppendLine($"Actors: {string.Join(" ", movie.Actors)}");
+        result.AppendLine($"Likes: {movie.Likes}");
+        result.AppendLine($"Count of reviews: {movie.Reviews.Count}");
+        result.AppendLine($"First review. \n Text: {movie.Reviews[0].Text}\nAuthor: {movie.Reviews[0].Author}\nCompany: {movie.Reviews[0].Company}");
+        result.AppendLine($"Second review. \n Text: {movie.Reviews[1].Text}\nAuthor: {movie.Reviews[1].Author}\nCompany: {movie.Reviews[1].Company}");
     }
 
     return result.ToString();
@@ -90,7 +98,7 @@ app.MapGet("/histogram", (LocaleStore store, string lang = "en_US") =>
     {
         for (int i = 0; i < 20; i++)
         {
-            Movie movie = MovieGenerator.Build(locale, 42, page, i, 20);
+            Movie movie = MovieGenerator.Build(locale, 42, page, i, 20, 1, 1);
             int index = locale.Genres.IndexOf(movie.Genre);
             counts[index]++;
         }
@@ -102,6 +110,27 @@ app.MapGet("/histogram", (LocaleStore store, string lang = "en_US") =>
         result.AppendLine($"{locale.Genres[i]} - {counts[i]}");
     }
     return result.ToString();
+});
+
+app.MapGet("/api/movies", (LocaleStore locales, long seed = 0, string lang = "en_US", int page = 1, int pageSize = 20, double likes = 0, double reviews = 0) =>
+{
+    page = Math.Clamp(page, 1, 1_000_000);
+    pageSize = Math.Clamp(pageSize, 1, 100);
+    reviews = MovieGenerator.ClampAverage(reviews);
+    likes = MovieGenerator.ClampAverage(likes);
+
+    var locale = locales.Get(lang);
+    var items = Enumerable.Range(0, pageSize)
+                .Select(i => MovieGenerator.Build(locale, seed, page, i, pageSize, likes, reviews)).ToList();
+
+    return Results.Ok(new { page, pageSize, items });
+});
+
+app.MapGet("/api/locales", (LocaleStore locales) =>
+{
+    var locales_key = locales.Codes;
+    var items = locales_key.Select(code => new { code = code, displayName = locales.Get(code).DisplayName }).ToList();
+    return Results.Ok(new { items });
 });
 
 app.Run();
