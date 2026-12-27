@@ -11,6 +11,7 @@ builder.Services.AddSingleton<LocaleStore>();
 builder.Services.AddSingleton<ClipStore>();
 
 var app = builder.Build();
+app.UseStaticFiles();
 
 app.MapGet("/", () => "Hello World!");
 
@@ -18,11 +19,11 @@ app.MapGet("/titles", (LocaleStore locales) =>
 {
     StringBuilder result = new StringBuilder();
     LocaleData locale = locales.Get("ru_RU");
-    for (int i = 0; i< 15; i++)
+    for (int i = 0; i < 15; i++)
     {
         result.AppendLine($"{TitleBuilder.Build(locale.Title, SeedGenerator.Create(45, 1, i, SeedKind.Core, locale.FakerLocale))}");
     }
-    locale = locales.Get("en_US"); 
+    locale = locales.Get("en_US");
     for (int i = 0; i < 15; i++)
     {
         result.AppendLine($"{TitleBuilder.Build(locale.Title, SeedGenerator.Create(45, 1, i, SeedKind.Core, locale.FakerLocale))}");
@@ -37,10 +38,10 @@ app.MapGet("/locales", (LocaleStore locales) =>
 
 
     result.AppendLine($"{locales.Codes.Count} locales is upload.");
-    foreach(string code in codes)
+    foreach (string code in codes)
     {
         LocaleData temp = locales.Get(code);
-        result.AppendLine($"Locale faker: { temp.FakerLocale}");
+        result.AppendLine($"Locale faker: {temp.FakerLocale}");
         result.AppendLine($"Locale display name: {temp.DisplayName}");
         result.AppendLine($"Locale years: {temp.Years.Min} - {temp.Years.Max}");
         result.AppendLine($"Count of genres: {temp.Genres.Count}");
@@ -89,10 +90,10 @@ app.MapGet("/movies-test", (LocaleStore locale, long seed, int page, int pageSiz
 
     return result.ToString();
 });
- 
+
 app.MapGet("/histogram", (LocaleStore store, string lang = "en_US") =>
 {
-    LocaleData locale = store.Get(lang);    
+    LocaleData locale = store.Get(lang);
     int[] counts = new int[locale.Genres.Count];
 
     for (int page = 1; page <= 500; page++)
@@ -106,7 +107,7 @@ app.MapGet("/histogram", (LocaleStore store, string lang = "en_US") =>
     }
 
     StringBuilder result = new StringBuilder();
-    for(int i = 0; i<counts.Length; i++)
+    for (int i = 0; i < counts.Length; i++)
     {
         result.AppendLine($"{locale.Genres[i]} - {counts[i]}");
     }

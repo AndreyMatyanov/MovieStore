@@ -35,7 +35,7 @@ namespace MovieStore.Generators
         private static long StableHash(string language)
         {
             long hash = 17;
-            foreach(char c in language)
+            foreach (char c in language)
             {
                 hash = hash * 31 + c;
             }

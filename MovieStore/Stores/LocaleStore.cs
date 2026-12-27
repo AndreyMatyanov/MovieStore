@@ -13,12 +13,12 @@ namespace MovieStore.Stores
             var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
             string folder = Path.Combine(AppContext.BaseDirectory, PathOfLocales);
 
-            foreach(string file in Directory.GetFiles(folder, "*.json"))
+            foreach (string file in Directory.GetFiles(folder, "*.json"))
             {
                 string json = File.ReadAllText(file);
                 LocaleData? data = JsonSerializer.Deserialize<LocaleData>(json, options);
 
-                if(data != null && data.FakerLocale != "")
+                if (data != null && data.FakerLocale != "")
                 {
                     string code = Path.GetFileNameWithoutExtension(file);
                     data.Code = code;

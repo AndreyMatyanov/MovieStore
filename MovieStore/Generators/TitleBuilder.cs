@@ -36,8 +36,8 @@ namespace MovieStore.Generators
             }
 
             StringBuilder result = new StringBuilder();
-            
-            for (int i = 0; i< title.Length; i++)
+
+            for (int i = 0; i < title.Length; i++)
             {
                 if (i == 0 || title[i - 1] == ':' || title[i - 1] == '«')
                 {
