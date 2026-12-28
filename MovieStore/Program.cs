@@ -1,4 +1,5 @@
 using Bogus;
+using Microsoft.AspNetCore.Mvc.RazorPages;
 using MovieStore.Generators;
 using MovieStore.Locales.Models;
 using MovieStore.Models;
@@ -115,7 +116,7 @@ app.MapGet("/histogram", (LocaleStore store, string lang = "en_US") =>
     return result.ToString();
 });
 
-app.MapGet("/api/movies", (LocaleStore locales, long seed = 0, string lang = "en_US", int page = 1, int pageSize = 20, double likes = 0, double reviews = 0) =>
+app.MapGet("/api/movies", (LocaleStore locales, ClipStore clips, long seed = 0, string lang = "en_US", int page = 1, int pageSize = 20, double likes = 0, double reviews = 0) =>
 {
     page = Math.Clamp(page, 1, 1_000_000);
     pageSize = Math.Clamp(pageSize, 1, 100);
@@ -124,8 +125,12 @@ app.MapGet("/api/movies", (LocaleStore locales, long seed = 0, string lang = "en
 
     var locale = locales.Get(lang);
     var items = Enumerable.Range(0, pageSize)
-                .Select(i => MovieGenerator.Build(locale, seed, page, i, pageSize, likes, reviews)).ToList();
-
+                .Select(i => 
+                {
+                    var movie = MovieGenerator.Build(locale, seed, page, i, pageSize, likes, reviews);
+                    var trailer = TrailerGenerator.Create(locale, clips, movie, seed, page, i);
+                    return new { movie, trailer };
+                }).ToList();
     return Results.Ok(new { page, pageSize, items });
 });
 
@@ -142,7 +147,7 @@ app.MapGet("/test/duration", (LocaleStore locales, ClipStore clipStore) =>
     List<Clip> clips = clipStore.Get();
     StringBuilder result = new StringBuilder();
 
-    for(int i = 0; i < 5000; i++)
+    for (int i = 0; i < 5000; i++)
     {
         double duration = 0;
         Trailer trailer = TrailerGenerator.Create(locales.Get("en_US"), clipStore, new Movie(), 42, 1, i);
@@ -166,6 +171,39 @@ app.MapGet("/test/duration", (LocaleStore locales, ClipStore clipStore) =>
     result.AppendLine($"Count of mistake: {countOfMistake}");
 
     return result.ToString();
+});
+
+app.MapGet("/test/trailer", (LocaleStore localeStore, ClipStore clipStore) =>
+{
+    var movies = Enumerable.Range(0, 20)
+                .Select(i => MovieGenerator.Build(localeStore.Get("ru_RU"), 42, 1, i, 20, 3.7, 2.5)).ToList();
+
+    var items = Enumerable.Range(0, 20)
+                .Select(i => TrailerGenerator.Create(localeStore.Get("ru_RU"), clipStore, movies[i], 42, 1, i)).ToList();
+
+    return Results.Ok(new { items });
+});
+
+app.MapGet("/test/alotoftrailer/ru", (LocaleStore localeStore, ClipStore clipStore) =>
+{
+    var movies = Enumerable.Range(0, 5000)
+            .Select(i => MovieGenerator.Build(localeStore.Get("ru_RU"), 42, 1, i, 20, 3.7, 2.5)).ToList();
+
+    var items = Enumerable.Range(0, 5000)
+                .Select(i => TrailerGenerator.Create(localeStore.Get("ru_RU"), clipStore, movies[i], 42, 1, i)).ToList();
+
+    return Results.Ok(new { items });
+});
+
+app.MapGet("/test/alotoftrailer/en", (LocaleStore localeStore, ClipStore clipStore) =>
+{
+    var movies = Enumerable.Range(0, 5000)
+            .Select(i => MovieGenerator.Build(localeStore.Get("en_US"), 42, 1, i, 20, 3.7, 2.5)).ToList();
+
+    var items = Enumerable.Range(0, 5000)
+                .Select(i => TrailerGenerator.Create(localeStore.Get("en_US"), clipStore, movies[i], 42, 1, i)).ToList();
+
+    return Results.Ok(new { items });
 });
 
 app.Run();
