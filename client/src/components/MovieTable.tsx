@@ -2,6 +2,7 @@ import { Fragment, useState } from "react";
 import type { MoviesParams } from "../types";
 import { fetchMovies } from "../Api";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import MovieDetails from "./MovieDetails";
 
 export default function MovieTable({params}: {params: MoviesParams}){
     const [page, setPage] = useState(1);
@@ -47,7 +48,7 @@ export default function MovieTable({params}: {params: MoviesParams}){
                             </tr>
                             {openIndex === m.movie.index && (
                                 <tr>
-                                    About !!!!!!!!!!!!!!!!!
+                                    <td colSpan={5}><MovieDetails complect={m}/></td>
                                 </tr>
                             )}
                         </Fragment>
