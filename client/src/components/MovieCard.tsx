@@ -6,7 +6,7 @@ function MovieCard({complect}: {complect: Complect}) {
     const [open, setOpen] = useState(false);
     
     return (
-        <article className="card">
+        <article className={`card ${open ? "is-open" : ""}`}>
             <TrailerPlayer trailer={complect.trailer}/>
             <div className="card-body">
                 <h3>
