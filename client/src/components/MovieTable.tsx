@@ -60,7 +60,7 @@ export default function MovieTable({params}: {params: MoviesParams}){
                 {pageNumbers.map((n) =>(
                     <button key={n} disabled={n === page} onClick={()=> goTo(n)}>{n}</button>
                 ))}
-                <button onClick={() => goTo(page + 1)}></button>
+                <button onClick={() => goTo(page + 1)}>›</button>
                 <input
                     type="number" min={1}
                     value={page}
