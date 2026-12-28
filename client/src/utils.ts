@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export function randomSeed(): string {
     const [high, low] = crypto.getRandomValues(new Uint32Array(2));
@@ -14,4 +14,22 @@ export function useDebounce<T>(value: T, delay: number): T {
         return () => clearTimeout(timer);
     }, [value, delay])
     return debounced;
+}
+
+export function useNearViewport<T extends Element>(rootMargin = "600px") {
+    const ref = useRef<T | null>(null);
+    const [near, setNear] = useState(false);
+
+    useEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+        
+        const observer = new IntersectionObserver(
+            ([entry]) => setNear(entry.isIntersecting),
+            { rootMargin }
+        );
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, [rootMargin])
+    return [ref, near] as const;
 }

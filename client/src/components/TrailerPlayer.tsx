@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Trailer } from "../types";
 import gsap from "gsap";
+import { useNearViewport } from "../utils";
 
 
 const FILTERS: Record<string, string> = {
@@ -32,6 +33,7 @@ export default function TrailerPlayer({trailer}: {trailer: Trailer}){
     const fx = useRef<HTMLDivElement | null>(null)
     const cards = useRef<(HTMLDivElement | null)[]>([])
     const texts = useRef<(HTMLDivElement | null)[]>([])
+    const [rootRef, near] = useNearViewport<HTMLDivElement>();
 
     const [isPlaying, setIsPlaying] = useState(false);
 
@@ -172,7 +174,7 @@ useEffect(() => {
 
 
     return (
-        <div className="trailer">
+        <div className="trailer" ref={rootRef}>
             {isPlaying ? (
                 <div className="trailer-stage" >
                     {trailer.shots.map((s, i) => (
@@ -207,14 +209,16 @@ useEffect(() => {
                 </div>
             ): (
                 <div className="trailer-stage">
-                    <video
-                        src={`/clips/${shot.file}#t=${time}`}
-                        preload="metadata"
-                        muted
-                        playsInline
-                        className="trailer-poster"
-                        style = {{ filter: FILTERS[trailer.colorCorrection]}}
-                    />
+                    {near && (
+                        <video
+                            src={`/clips/${shot.file}#t=${time}`}
+                            preload="metadata"
+                            muted
+                            playsInline
+                            className="trailer-poster"
+                            style = {{ filter: FILTERS[trailer.colorCorrection]}}
+                        />
+                    )}
                     <div className="trailer-title">{title}</div>
                 </div>
             )

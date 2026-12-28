@@ -4,6 +4,7 @@ import { randomSeed, useDebounce } from './utils'
 import Toolbar from './components/Toolbar';
 import type { MoviesParams, ViewMode } from './types';
 import MovieTable from './components/MovieTable';
+import MovieGallery from './components/MovieGallery';
 
 
 function App() {
@@ -29,7 +30,11 @@ function App() {
         reviews = {reviews} onReviews={setReviews}
         view={view} onView={setView}
       />
-      <MovieTable key={JSON.stringify(params)} params={params}/>
+      {view === 'table'
+      ? <MovieTable key={JSON.stringify(params)} params={params}/> 
+      : <MovieGallery key={JSON.stringify(params)} params={params}/>}
+      
+      
       </>
     )
 }

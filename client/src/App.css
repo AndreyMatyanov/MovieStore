@@ -362,14 +362,62 @@
   border-color: var(--accent-contrast);
   color: var(--surface)
 }
-/* .pager button {
-  min-width: 34px;
-  height: 34px;
-  padding: 0 10px;
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 100%;
+  overflow: hidden;
+}
+
+.card .trailer {
+  max-width: none;
+}
+
+.card-body{
+  padding: 12px 14px 14px;
+}
+
+.card-body h3 {
+  margin: 0 0 4px;
+  font-size: 17px;
+}
+
+.card-index {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.card-meta {
+  margin: 0 0 6px;
+  color: var(--muted);
+}
+
+.card-body p {
+  margin: 0 0 8px;
+}
+
+.card-toggle{
+  padding: 6px 12px;
+  border: 1px solid var(--border);
   background: #fff;
   color: var(--text);
   font: inherit;
   cursor: pointer;
-} */
+}
+
+.card-toggle:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.card-extra {
+  margin-top: 10px;
+}
