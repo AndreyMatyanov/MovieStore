@@ -66,7 +66,7 @@ export default function Toolbar(p: Props){
                 />
             </label>
 
-            <div>
+            <div className="toolbar-views">
                 <button type="button" disabled={p.view === 'table'} onClick={() =>p.onView('table')}>Table</button>
                 <button type="button" disabled={p.view === 'gallery'} onClick={() =>p.onView('gallery')}>Gallery</button>
             </div>

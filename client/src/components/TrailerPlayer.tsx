@@ -31,10 +31,16 @@ export default function TrailerPlayer({trailer}: {trailer: Trailer}){
     const videos = useRef<(HTMLVideoElement | null)[]>([])
     const fx = useRef<HTMLDivElement | null>(null)
     const cards = useRef<(HTMLDivElement | null)[]>([])
+    const texts = useRef<(HTMLDivElement | null)[]>([])
+
     const [isPlaying, setIsPlaying] = useState(false);
 
 useEffect(() => {
     if (!isPlaying) return;
+
+
+    let cancelled =false;
+    let tl: gsap.core.Timeline | null = null;
 
     const starts: number[] = [];
     let acc = 0;
@@ -55,60 +61,107 @@ useEffect(() => {
         });
     };
 
+    const prepare = (i: number) =>
+        new Promise<void>((resolve) => {
+            const v = videos.current[i];
+            if (!v) {resolve(); return}
+
+            const seek = () => {
+                v.addEventListener("seeked", () => resolve(), {once: true})
+                v.currentTime = trailer.shots[i].startPosition
+            };
+
+            if (v.readyState >= 1){
+                seek();
+            } else {
+                v.addEventListener("loadedmetadata", seek, {once: true})
+            }
+        });
+
     const showShot = (i: number) => {
         const video = videos.current[i];
         const s = trailer.shots[i];
         if (!video) return;
 
-        const start = () => {
-            const isFadeIn = trailer.shots[i - 1]?.transition === "fade";
-            video.playbackRate = s.speed;
-            gsap.fromTo(video, { scale: 1 }, { scale: s.zoom, duration: s.duration, ease: "none" });
-            video.play().catch(() => {});
+        const isFadeIn = trailer.shots[i - 1]?.transition === "fade"
 
-            if (isFadeIn){
-                gsap.fromTo(
-                    video,
-                    {opacity: 0},
-                    {opacity: 1, duration: FADE_DURATION, onComplete: () => showOnly(i)}
-                )
-            } else {
-                showOnly(i);
-            }
-        };
+        video.playbackRate = s.speed;
+        gsap.fromTo(video, {scale: 1}, {scale: s.zoom, duration: s.duration, ease: "none"})
+        video.play().catch(() => {})
 
-        video.addEventListener("seeked", start, { once: true });
-        video.currentTime = s.startPosition;
+        if (isFadeIn) {
+            gsap.fromTo(
+                video,
+                {opacity: 0},
+                {opacity: 1, duration: FADE_DURATION, onComplete: () => showOnly(i)}
+            )
+        } else {
+            showOnly(i)
+        }
     };
 
-    const tl = gsap.timeline();
+    Promise.all(trailer.shots.map((_, i) => prepare(i))).then(() => {
+        if (cancelled) return;
 
-    starts.forEach((start, i) => {
-        tl.call(showShot, [i], start);
+        const timeline = gsap.timeline()
+        tl = timeline;
 
-        const t = trailer.shots[i].transition;
-        const color = FX_COLORS[t];
-        if (!color || !fx.current) return;
+        starts.forEach((start, i) => {
+            timeline.call(showShot, [i], start);
 
-        const half = FX_DURATIONS[t] / 2;
-        const end = start + trailer.shots[i].duration;
+            const t = trailer.shots[i].transition;
+            const color = FX_COLORS[t];
+            if (!color || !fx.current) return;
 
-        tl.set(fx.current, { backgroundColor: color }, end - half);
-        tl.to(fx.current, { opacity: 1, duration: half }, end - half);
-        tl.to(fx.current, { opacity: 0, duration: half }, end);
+            const half = FX_DURATIONS[t] / 2;
+            const end = start + trailer.shots[i].duration;
+
+            timeline.set(fx.current, { backgroundColor: color }, end - half);
+            timeline.to(fx.current, { opacity: 1, duration: half }, end - half);
+            timeline.to(fx.current, { opacity: 0, duration: half }, end);
+        });
+
+        trailer.cards.forEach((c, i) => {
+            const el = cards.current[i];
+            if (!el) return;
+
+            timeline.set(el, {opacity: 1}, c.start)
+            const text = texts.current[i];
+            if (!text) return;
+            const d = 0.5;
+            switch (c.animation) {
+                case "zoom":
+                    timeline.fromTo(text, { scale: 1 + 0.4 * c.intensity, opacity: 0 },
+                            { scale: 1, opacity: 1, duration: d }, c.start);
+                    break;
+                case "slideUp":
+                    timeline.fromTo(text, { y: 20 * c.intensity, opacity: 0 },
+                            { y: 0, opacity: 1, duration: d }, c.start);
+                    break;
+                case "blurIn":
+                    timeline.fromTo(text, {filter: `blur(${8 * c.intensity}px)`, opacity: 0},
+                        {filter: "blur(0px)", opacity: 1, duration: d}, c.start);
+                    break;
+                case "charByChar": {
+                    const chars = text.querySelectorAll(".trailer-char");
+                    if (chars.length === 0) break;
+
+                    timeline.fromTo(chars, { opacity: 0 },
+                                    { opacity: 1, duration: 0.05, stagger: Math.min(0.05, 0.6 / chars.length) },
+                                    c.start);
+                    break;
+                }
+                default:
+                    timeline.fromTo(text, {opacity: 0}, {opacity: 1, duration: d}, c.start)
+            }
+            timeline.set(el, {opacity: 0}, c.start + c.duration)
+        })
+        timeline.call(() => setIsPlaying(false), [], trailer.duration);
     });
 
-    trailer.cards.forEach((c, i) => {
-        const el = cards.current[i];
-        if (!el) return;
-
-        tl.set(el, {opacity: 1}, c.start)
-        tl.set(el, {opacity: 0}, c.start + c.duration)
-    })
-    tl.call(() => setIsPlaying(false), [], trailer.duration);
-
     return () => {
-        tl.kill();
+        cancelled = true
+        tl?.kill();
         videos.current.forEach((v) => {
             if (!v) return;
             gsap.killTweensOf(v);
@@ -142,7 +195,12 @@ useEffect(() => {
                             className = {`trailer-card trailer-card-${c.position}`}
                             ref={(el) => { cards.current[i] = el }}
                             >
-                                {c.text}
+                                <div className="trailer-card-text" ref={(el) => {texts.current[i] = el}}>
+                                    {c.animation === "charByChar"
+                                    ? Array.from(c.text).map((ch, k) => (
+                                        <span key={k} className="trailer-char">{ch}</span>
+                                    )) : c.text}
+                                </div>
                             </div>
                         ))}
                     </div>
@@ -161,7 +219,7 @@ useEffect(() => {
                 </div>
             )
             }
-            <button type="button" className="trailer-play" onClick={() => setIsPlaying(!isPlaying)}>{isPlaying ? "STOP": "PLAY"}</button>
+            <button type="button" className="trailer-play" onClick={() => setIsPlaying(!isPlaying)}>{isPlaying ? "❚❚": "▶"}</button>
         </div>
 )
 }
