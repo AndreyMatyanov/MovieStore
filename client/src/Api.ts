@@ -1,4 +1,4 @@
-import type { LocalesResponse, MoviesParams } from "./types";
+import type { LocalesResponse, MoviesPage, MoviesParams } from "./types";
 
 const PAGE_SIZE = 20
 
@@ -15,7 +15,7 @@ export async function fetchLocales(): Promise<LocalesResponse> {
 export async function fetchMovies(
     params: MoviesParams,
     page: number,
-) {
+): Promise<MoviesPage> {
     const query = new URLSearchParams({
         seed: params.seed,
         lang: params.lang,
