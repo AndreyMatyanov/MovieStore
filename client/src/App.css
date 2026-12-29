@@ -169,8 +169,13 @@
   color: var(--accent-contrast)
 }
 
+.table-scroll {
+  overflow-x: auto;
+}
+
 .movies {
   width: 100%;
+  min-width: 640px;
   table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
@@ -338,12 +343,6 @@
 .review footer {
   font-size: 13px;
   color: var(--muted)
-}
-
-@media (max-width: 800px) {
-  .details {
-    grid-template-columns: 1fr;
-  }
 }
 
 .trailer-play {

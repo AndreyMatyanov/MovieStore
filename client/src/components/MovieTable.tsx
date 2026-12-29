@@ -26,7 +26,7 @@ export default function MovieTable({params}: {params: MoviesParams}){
     if (error) return <p>Error: {error.message}</p>
 
     return (
-        <>
+        <div className="table-scroll">
             <table className="movies">
                 <thead>
                     <tr>
@@ -68,6 +68,6 @@ export default function MovieTable({params}: {params: MoviesParams}){
                     onChange={(e) => goTo(Number(e.target.value))}
                 />
             </nav>
-        </>
+        </div>
     )
 }
