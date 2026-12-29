@@ -21,7 +21,7 @@ namespace MovieStore.Generators
                 string currentShotTransition = isLast || rnd.Double() < CutProbability ? CutTransition : rnd.ListItem(Transitions);
                 currentShotDuration = isLast ? Math.Round(trailerDuration - assignedDuration, 2) : baseShotDuration;
 
-                double speed = rnd.Double(MinShotSpeed, MaxShotSpeed); 
+                double speed = rnd.Double(MinShotSpeed, MaxShotSpeed);
                 double zoom = rnd.Double(MinShotZoom, MaxShotZoom);
                 Clip? clip = null;
                 do

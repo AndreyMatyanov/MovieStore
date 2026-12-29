@@ -1,4 +1,4 @@
-    using MovieStore.Generators;
+using MovieStore.Generators;
 using MovieStore.Stores;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -18,13 +18,13 @@ app.MapGet("/api/movies", (LocaleStore locales, ClipStore clips, long seed = 0, 
 
     var locale = locales.Get(lang);
     var items = Enumerable.Range(0, pageSize)
-                .Select(i => 
+                .Select(i =>
                 {
                     var movie = MovieGenerator.Build(locale, seed, page, i, pageSize, likes, reviews);
                     var trailer = TrailerGenerator.Create(locale, clips, movie, seed, page, i);
                     return new { movie, trailer };
                 }).ToList();
-    return Results.Ok(new { page, pageSize, items } );
+    return Results.Ok(new { page, pageSize, items });
 });
 
 app.MapGet("/api/locales", (LocaleStore locales) =>
