@@ -281,14 +281,20 @@
 }
 
 .details {
-  display: grid;
-  grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   gap: 24px;
   align-items: start;
 }
 
 .details .trailer {
-  max-width: none;
+  flex: 1 1 360px;
+  max-width: 560px;
+}
+
+.details-info > .trailer {
+  flex: 1 1 1 260px;
+  min-width: 0;
 }
 
 .details-info h3 {
